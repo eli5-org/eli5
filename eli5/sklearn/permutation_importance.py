@@ -218,6 +218,13 @@ class PermutationImportance(BaseEstimator, MetaEstimatorMixin):
         feature_importances: list = []
         base_scores: list[float] = []
         weights = fit_params.pop('sample_weight', None)
+        # Splitter indices are positional. X was converted to an array in
+        # fit(), so do the same for y/weights: indexing a Series with them
+        # would select by label and use the wrong rows (or raise KeyError)
+        # whenever the index is not the default RangeIndex.
+        y = np.asarray(y)
+        if weights is not None:
+            weights = np.asarray(weights)
         fold_fit_params = fit_params.copy()
         for train, test in cv.split(X, y, groups):
             if weights is not None:

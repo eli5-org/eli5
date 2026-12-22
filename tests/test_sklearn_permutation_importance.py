@@ -6,7 +6,8 @@ from sklearn.ensemble import RandomForestRegressor, RandomForestClassifier
 from sklearn.model_selection import train_test_split, cross_val_score
 from sklearn.pipeline import make_pipeline
 from sklearn.feature_selection import SelectFromModel
-from sklearn.linear_model import LogisticRegression
+from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.model_selection import KFold
 
 import eli5
 from eli5.sklearn import PermutationImportance
@@ -201,3 +202,24 @@ def test_allow_nans(iris_train):
     perm = PermutationImportance(xgboost.XGBClassifier(), cv=5)
     # There should be not error thrown during fitting of the model
     perm.fit(X, y)
+
+
+def test_cv_with_non_default_pandas_index():
+    # CV splitter indices are positional; a Series y must not be indexed
+    # by label. Both a shifted index (KeyError before) and a shuffled
+    # 0..n-1 index (silently wrong rows before) must match ndarray y.
+    pd = pytest.importorskip("pandas")
+    rng = np.random.RandomState(42)
+    X = pd.DataFrame({"a": rng.randn(40), "b": rng.randn(40)})
+    y = 2 * X["a"].values
+    kwargs = dict(cv=KFold(4), n_iter=2, random_state=42)
+    expected = PermutationImportance(LinearRegression(), **kwargs).fit(X, y)
+    for index in [range(100, 140), rng.permutation(40)]:
+        X_indexed = X.copy()
+        X_indexed.index = index
+        y_indexed = pd.Series(y, index=index)
+        perm = PermutationImportance(LinearRegression(), **kwargs).fit(
+            X_indexed, y_indexed
+        )
+        assert np.allclose(perm.feature_importances_, expected.feature_importances_)
+        assert np.allclose(perm.scores_, expected.scores_)
