@@ -24,6 +24,9 @@ class FeatureNames(Sized, Iterable):
             raise ValueError(
                 'Pass feature_names or unkn_template and n_features')
         if feature_names is not None:
+            if hasattr(feature_names, 'to_numpy'):
+                # pandas Index or Series, e.g. df.columns
+                feature_names = feature_names.to_numpy()
             if not isinstance(feature_names, (list, dict, np.ndarray)):
                 raise TypeError('Unexpected feature_names type')
             if n_features is not None and n_features != len(feature_names):

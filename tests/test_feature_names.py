@@ -40,6 +40,28 @@ def test_feature_names_filtered():
     assert list(filtered) == ['two']
 
 
+def test_feature_names_pandas():
+    pd = pytest.importorskip('pandas')
+    names = ['one', 'two', 'twenty-two']
+    for pandas_names in [pd.Index(names),
+                         pd.Series(names, index=[2, 0, 1]),
+                         pd.DataFrame(columns=names).columns]:
+        feature_names = FeatureNames(pandas_names, bias_name='bias')
+        assert list(feature_names) == names + ['bias']
+        assert feature_names[1:] == names[1:] + ['bias']
+
+        filtered, indices = feature_names.filtered(lambda name: 'two' in name)
+        assert indices == [1, 2]
+        assert list(filtered) == ['two', 'twenty-two']
+
+        assert feature_names.add_feature('new') == 3
+        assert list(feature_names) == names + ['new', 'bias']
+        assert list(pandas_names) == names
+
+    with pytest.raises(ValueError):
+        FeatureNames(pd.Index(names), n_features=2)
+
+
 def test_feature_names_handle_filter():
     filtered, indices = (FeatureNames(['one', 'two', 'twenty-two'])
                          .handle_filter(lambda name: 'two' in name, feature_re=None))
