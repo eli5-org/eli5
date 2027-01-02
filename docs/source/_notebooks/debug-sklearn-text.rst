@@ -3,7 +3,7 @@ Debugging scikit-learn text classification pipeline
 ===================================================
 
 scikit-learn docs provide a nice text classification
-`tutorial <http://scikit-learn.org/stable/tutorial/text_analytics/working_with_text_data.html>`__.
+`tutorial <https://scikit-learn.org/1.4/tutorial/text_analytics/working_with_text_data.html>`__.
 Make sure to read it first. We’ll be doing something similar to it,
 while taking more detailed look at classifier weights and predictions.
 
